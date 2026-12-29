@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const LINKS = [["/", "발전량 분석"], ["/my/", "내 발전 비교"], ["/admin/", "관리자"]] as const;
+const LINKS = [["/", "발전량 분석"], ["/my/", "내 발전 비교"], ["/guide/", "데이터 안내"], ["/admin/", "관리자"]] as const;
 
 export default function Nav() {
   const path = usePathname().replace(/\/?$/, "/");
