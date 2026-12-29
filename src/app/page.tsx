@@ -6,7 +6,7 @@ import { addDays, daysBetween, download, energy, hourRange, num } from "@/lib/fo
 import { supabase } from "@/lib/supabase";
 
 type Dashboard = {
-  total: number | null; days: number; daily_avg: number | null; peak_hour: number | null; peak_avg: number | null;
+  total: number | null; days: number; full_days: number; missing: [string, string[]][]; daily_avg: number | null; peak_hour: number | null; peak_avg: number | null;
   yoy: { days: number; pct: number | null };
   daily: [string, number][]; monthly: [string, number, number][]; regions: [string, number][]; hourly: [number, number][]; heatmap: [string, number[]][];
 };
@@ -65,7 +65,8 @@ export default function Page() {
   if (regions && !regions.length) return <><h1>발전량 분석</h1><p className="card">아직 수집된 데이터가 없습니다.</p></>;
   const toggle = (r: string) => setPicked((p) => (p.includes(r) ? p.filter((x) => x !== r) : [...p, r]));
   const [total, totalUnit] = energy(data?.total), [avg, avgUnit] = energy(data?.daily_avg);
-  const affected = [MERGED, "전라남도", "광주시"].some((r) => picked.includes(r));
+  const mergedFrom = regions?.find((r) => r.name === MERGED)?.first_date;
+  const affected = !!mergedFrom && [MERGED, "전라남도", "광주시"].some((r) => picked.includes(r));
 
   return (
     <>
@@ -85,7 +86,7 @@ export default function Page() {
           <button aria-pressed={!picked.length} onClick={() => setPicked([])}>전국</button>
           {regions?.map((r) => <button key={r.name} aria-pressed={picked.includes(r.name)} onClick={() => toggle(r.name)}>{r.name}</button>)}
         </div>
-        {affected && <p className="sub small">{MERGED}는 2026년 11월 4일부터 따로 집계되고, 광주시·전라남도 값도 함께 올라옵니다. 이어서 보려면 세 지역을 같이 선택하세요.</p>}
+        {affected && <p className="sub small">{MERGED}는 {mergedFrom}부터 따로 집계되고, 광주시·전라남도 값도 함께 올라옵니다. 이어서 보려면 세 지역을 같이 선택하세요.</p>}
       </section>
 
       {error && <p className="card error" role="alert">{error}</p>}
@@ -97,12 +98,19 @@ export default function Page() {
         <div className={loading ? "loading" : ""} aria-busy={loading} style={{ display: "grid", gap: 18, minWidth: 0 }}>
           <div className="kpis">
             <div className="kpi"><span className="sub small">총발전량</span><b>{total}<span>{totalUnit}</span></b><span className="sub small">{num(data.days)}일 합계</span></div>
-            <div className="kpi"><span className="sub small">일평균</span><b>{avg}<span>{avgUnit}</span></b><span className="sub small">데이터가 있는 날 기준</span></div>
+            <div className="kpi"><span className="sub small">일평균</span><b>{avg}<span>{avgUnit}</span></b><span className="sub small">{data.missing.length ? `온전한 ${num(data.full_days)}일 기준` : "하루 평균"}</span></div>
             <div className="kpi"><span className="sub small">피크 시간</span><b>{data.peak_hour ? hourRange(data.peak_hour) : "–"}</b><span className="sub small">평균 {num(data.peak_avg, 1)}MWh</span></div>
             <div className="kpi"><span className="sub small">전년 동기 대비</span>
               {data.yoy.pct == null ? <><b>–</b><span className="sub small">비교할 전년 데이터 없음</span></> : <><b>{data.yoy.pct > 0 ? "+" : ""}{num(data.yoy.pct, 1)}<span>%</span></b><span className="sub small">양쪽에 다 있는 {num(data.yoy.days)}일 비교</span></>}
             </div>
           </div>
+
+          {data.missing.length > 0 && (
+            <div className="notice">
+              원본 자료에 {picked.length === 1 ? "값이" : "일부 지역이"} 빠진 날이 {num(data.missing.length)}일 있습니다. 일평균, 피크 시간, 시간대별 평균, 전년 대비는 이 날을 빼고 계산합니다.
+              <details><summary>날짜 보기</summary>{data.missing.slice(0, 60).map(([d, names]) => <div key={d}>{d}: {names.length > 4 ? `${names.slice(0, 3).join(", ")} 외 ${names.length - 3}곳` : names.join(", ")}</div>)}{data.missing.length > 60 && <div>외 {num(data.missing.length - 60)}일</div>}</details>
+            </div>
+          )}
 
           <Card title="일별 발전량" note="MWh" table={{ head: ["날짜", "발전량(MWh)"], rows: data.daily.map(([d, v]) => [d, num(v, 1)]) }}>
             <Lines data={data.daily.map(([d, v]) => ({ d, v }))} x="d" series={[{ key: "v", label: "발전량", color: "var(--s1)" }]} unit="MWh" xLabel={(d) => (data.days > 200 ? d.slice(2, 7).replace("-", ".") : d.slice(5).replace("-", "."))} />
