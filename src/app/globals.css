@@ -2,14 +2,14 @@
   color-scheme: light;
   --page: #f6f7f9; --surface: #ffffff; --line: #e3e6ea; --grid: #edeff2;
   --ink: #191919; --ink-2: #5c6168; --accent: #1b64be; --accent-ink: #ffffff; --soft: #eaf2fd;
-  --s1: #257de0; --s2: #f47230; --bad: #b52a2b; --good: #006c10; --warn-bg: #fff6e0; --warn-line: #f0d48a;
+  --s1: #257de0; --s2: #f47230; --s3: #a83fae; --bad: #b52a2b; --good: #006c10; --warn-bg: #fff6e0; --warn-line: #f0d48a;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
     --page: #101113; --surface: #191919; --line: #303338; --grid: #292b2f;
     --ink: #efefef; --ink-2: #a3a8af; --accent: #84b9f3; --accent-ink: #101113; --soft: #1b2a3d;
-    --s1: #338ced; --s2: #e76624; --bad: #f08a8a; --good: #5fce70; --warn-bg: #2b2414; --warn-line: #5d4b1d;
+    --s1: #338ced; --s2: #e76624; --s3: #c05cc5; --bad: #f08a8a; --good: #5fce70; --warn-bg: #2b2414; --warn-line: #5d4b1d;
   }
 }
 * { box-sizing: border-box; }
@@ -71,4 +71,4 @@ details .scroll { max-height: 300px; overflow: auto; margin-top: 8px; }
 .ramp { width: 120px; height: 10px; border-radius: 3px; display: inline-block; margin: 0 8px; vertical-align: middle; }
 .loading { opacity: .5; transition: opacity .15s; }
 .recharts-surface:focus { outline: none; }
-@media (max-width: 600px) { .wrap { padding: 0 14px; } .card { padding: 16px 14px; } .kpis { grid-template-columns: 1fr 1fr; } .kpi { padding: 12px 14px; } .kpi b { font-size: 21px; } th, td { padding-right: 8px; } .bar { width: 24%; } .bar-note { display: none; } .rank td:first-child { white-space: normal; } }
+@media (max-width: 600px) { nav a { padding: 8px; font-size: 14px; white-space: nowrap; } nav { gap: 2px; margin-left: -8px; } .wrap { padding: 0 14px; } .card { padding: 16px 14px; } .kpis { grid-template-columns: 1fr 1fr; } .kpi { padding: 12px 14px; } .kpi b { font-size: 21px; } th, td { padding-right: 8px; } .bar { width: 24%; } .bar-note { display: none; } .rank td:first-child { white-space: normal; } }

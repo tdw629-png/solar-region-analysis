@@ -7,6 +7,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "지역별 태양광 발전량 분석",
   description: "전국 시도별·시간별 태양광 발전량 추이와 내 발전소 비교",
+  openGraph: { type: "website", locale: "ko_KR", siteName: "지역별 태양광 발전량", title: "지역별 태양광 발전량 분석", description: "전국 시도별·시간별 태양광 발전량 추이와 내 발전소 비교" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

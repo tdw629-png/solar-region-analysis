@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { num } from "@/lib/format";
 
-export type Series = { key: string; label: string; color: string };
+export type Series = { key: string; label: string; color: string; dash?: string };
 type Datum = Record<string, string | number | null>;
 type Common = { data: Datum[]; x: string; xLabel?: (v: string) => string; tipLabel?: (v: string) => string; unit: string; digits?: number; height?: number };
 
@@ -25,7 +25,7 @@ function Tip({ active, payload, label, series, unit, digits, tipLabel }: any) {
 export function Lines({ data, x, series, xLabel, tipLabel, unit, digits = 1, height = 260, reference }: Common & { series: Series[]; reference?: number }) {
   return (
     <>
-      {series.length > 1 && <div className="legend">{series.map((s) => <span key={s.key}><i style={{ background: s.color }} />{s.label}</span>)}</div>}
+      {series.length > 1 && <div className="legend">{series.map((s) => <span key={s.key}><svg width="22" height="10" aria-hidden="true"><line x1="0" x2="22" y1="5" y2="5" stroke={s.color} strokeWidth="3" strokeDasharray={s.dash} /></svg> {s.label}</span>)}</div>}
       <ResponsiveContainer width="100%" height={height}>
         <LineChart data={data} margin={{ top: 10, right: 12, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} stroke="var(--grid)" />
@@ -33,7 +33,7 @@ export function Lines({ data, x, series, xLabel, tipLabel, unit, digits = 1, hei
           <YAxis tickFormatter={compact} tick={TICK} tickLine={false} axisLine={false} width={58} />
           {reference != null && <ReferenceLine y={reference} stroke="var(--ink-2)" strokeDasharray="4 4" />}
           <Tooltip cursor={{ stroke: "var(--ink-2)" }} content={<Tip series={series} unit={unit} digits={digits} tipLabel={tipLabel} />} />
-          {series.map((s) => <Line key={s.key} dataKey={s.key} stroke={s.color} strokeWidth={2} dot={data.length === 1} activeDot={{ r: 5, stroke: "var(--surface)", strokeWidth: 2 }} isAnimationActive={false} />)}
+          {series.map((s) => <Line key={s.key} dataKey={s.key} stroke={s.color} strokeWidth={2} strokeDasharray={s.dash} dot={data.length === 1} activeDot={{ r: 5, stroke: "var(--surface)", strokeWidth: 2 }} isAnimationActive={false} />)}
         </LineChart>
       </ResponsiveContainer>
     </>
