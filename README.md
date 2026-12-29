@@ -42,14 +42,14 @@ npm run dev                  # http://localhost:3000
 npm test && npm run typecheck && npm run build
 ```
 
-## 배포 (Vercel)
+## 배포 (GitHub Pages)
 
-1. GitHub 저장소에 올린 뒤 Vercel에서 가져옵니다.
-2. 환경변수 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`를 넣고 배포합니다.
+1. 저장소 Settings > Pages에서 Source를 **GitHub Actions**로 고릅니다.
+2. `main`에 올리면 `.github/workflows/pages.yml`이 테스트와 빌드를 거쳐 배포합니다.
 3. Supabase > Authentication > URL Configuration의 Site URL과 Redirect URLs에 배포 주소를 넣습니다.
 4. 가입을 외부에 열려면 Supabase > Authentication > SMTP를 설정합니다. 기본 메일은 발송 대상과 횟수가 제한됩니다.
 
-GitHub Pages에 올릴 때는 `NEXT_PUBLIC_BASE_PATH=/저장소이름`을 넣고 빌드한 `out/`을 배포합니다.
+Vercel에 배포할 때는 환경변수 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`만 넣으면 됩니다(`NEXT_PUBLIC_BASE_PATH`는 비워 둠).
 
 DB와 함수를 새 프로젝트에 다시 만들 때는 `invoke_collector` 마이그레이션의 `project_url`을 새 주소로 바꾼 뒤
 `supabase db push`, `supabase functions deploy collect-solar`를 실행합니다.
